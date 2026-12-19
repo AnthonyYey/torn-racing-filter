@@ -2,7 +2,7 @@
 
 Find a custom race to join in seconds. This script adds a filter bar on top of the **Custom Events** list at the Torn City Raceway.
 
-![Filter bar on desktop](https://YOUR-FIREBASE-HOST/torn-racing-filter/desktop.png)
+![Filter bar on desktop](https://firebasestorage.googleapis.com/v0/b/torn-ranked-war-reports.firebasestorage.app/o/racing%2Fdesktop.png?alt=media&token=69449adc-dd2e-4463-9ab8-9f13a79bfa36)
 
 ## Features
 
@@ -21,11 +21,11 @@ Find a custom race to join in seconds. This script adds a filter bar on top of t
 ## Works on
 
 - Desktop: Tampermonkey or Violentmonkey (Chrome, Firefox, Edge, Safari)
-- Mobile: **Torn PDA** (tested), plus any mobile browser that runs userscripts
+- Mobile: **Torn PDA**, plus any mobile browser that runs userscripts
 
 The bar adapts to small screens:
 
-![Filter bar on mobile](https://YOUR-FIREBASE-HOST/torn-racing-filter/mobile.png)
+![Filter bar on mobile](https://firebasestorage.googleapis.com/v0/b/torn-ranked-war-reports.firebasestorage.app/o/racing%2Fmobile.png?alt=media&token=d34b031f-bfe2-4929-a416-1d94d8130b5e)
 
 ## How to use
 
