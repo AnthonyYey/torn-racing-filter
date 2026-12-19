@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torn Racing Filter
 // @namespace    https://github.com/anthonyyey/torn-racing-filter
-// @version      0.2.0
+// @version      0.3.0
 // @description  Filter the custom races list on the Torn raceway.
 // @author       AnthonyGSA
 // @license      MIT
@@ -86,19 +86,41 @@
   const buildBar = (list) => {
     const bar = document.createElement('div');
     bar.id = 'trf-bar';
-    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;background:#333;color:#ddd;font-size:12px;border-bottom:1px solid #222';
-    const input = (key, label, attrs) => `<label>${label} <input data-k="${key}" ${attrs}></label>`;
-    const check = (key, label) => `<label><input type="checkbox" data-k="${key}"> ${label}</label>`;
-    bar.innerHTML =
-      '<style>#trf-bar input:not([type=checkbox]){background:#222;color:#ddd;border:1px solid #555;padding:2px 4px}</style>' +
-      input('text', 'Search', 'type="search" placeholder="name, track, car" size="16"') +
-      input('maxLaps', 'Max laps', 'type="number" min="1" style="width:50px"') +
-      input('maxFee', 'Max fee', 'type="text" placeholder="e.g. 100k" size="6"') +
-      check('hidePassword', 'Hide password') +
+    const input = (key, label, attrs) => `<label class="trf-field">${label} <input data-k="${key}" ${attrs}></label>`;
+    const check = (key, label) => `<label class="trf-chip"><input type="checkbox" data-k="${key}">${label}</label>`;
+    const tick = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2"/></svg>');
+    bar.innerHTML = `<style>
+      #trf-bar{display:flex;flex-direction:column;gap:8px;padding:10px;background:linear-gradient(#3b3b3b,#2c2c2c);color:#ddd;font-size:12px;border-bottom:1px solid #1a1a1a}
+      #trf-bar .trf-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+      #trf-bar .trf-field{display:flex;align-items:center;gap:6px}
+      #trf-bar .trf-field input{box-sizing:border-box;height:26px;padding:3px 7px;background:#1e1e1e;color:#eee;border:1px solid #555;border-radius:4px;font-size:12px}
+      #trf-bar .trf-field input:focus{outline:none;border-color:#8bc34a}
+      #trf-bar .trf-search{flex:1 1 180px}
+      #trf-bar .trf-search input{flex:1;min-width:0}
+      #trf-bar .trf-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 7px;background:#242424;border:1px solid #4a4a4a;border-radius:999px;cursor:pointer;user-select:none}
+      #trf-bar .trf-chip:hover{border-color:#777}
+      #trf-bar .trf-chip:has(input:checked){background:#2f3d22;border-color:#8bc34a;color:#fff}
+      #trf-bar .trf-chip:has(input:focus-visible){outline:2px solid #8bc34a;outline-offset:2px}
+      #trf-bar .trf-chip input{appearance:none;-webkit-appearance:none;margin:0;width:15px;height:15px;border:1px solid #777;border-radius:3px;background:#1a1a1a;cursor:pointer}
+      #trf-bar .trf-chip input:checked{background:#7cb342 url("data:image/svg+xml,${tick}") center/12px no-repeat;border-color:#7cb342}
+      #trf-bar #trf-count{margin-left:auto;color:#aaa}
+      /* phones: search gets its own line, bigger tap targets, 16px stops iOS zooming on focus */
+      @media (max-width:600px){
+        #trf-bar .trf-search{flex-basis:100%}
+        #trf-bar .trf-field input{height:32px;font-size:16px}
+        #trf-bar .trf-chip{padding:6px 12px 6px 8px}
+      }
+    </style>` +
+      '<div class="trf-row">' +
+      input('text', 'Search', 'type="search" placeholder="name, track, car"').replace('trf-field', 'trf-field trf-search') +
+      input('maxLaps', 'Max laps', 'type="number" min="1" style="width:62px"') +
+      input('maxFee', 'Max fee', 'type="text" placeholder="100k" style="width:70px"') +
+      '</div><div class="trf-row">' +
+      check('hidePassword', 'Hide private races') +
       check('hideFull', 'Hide full') +
       check('hideNoCar', 'Hide no suitable car') +
       check('sortStart', 'Sort by start time') +
-      '<span id="trf-count" style="margin-left:auto"></span>';
+      '<span id="trf-count"></span></div>';
     bar.querySelectorAll('input').forEach((el) => {
       const k = el.dataset.k;
       if (el.type === 'checkbox') el.checked = filters[k]; else el.value = filters[k];
