@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torn Racing Filter
 // @namespace    https://github.com/anthonyyey/torn-racing-filter
-// @version      0.1.0
+// @version      0.2.0
 // @description  Filter the custom races list on the Torn raceway.
 // @author       AnthonyGSA
 // @license      MIT
@@ -14,7 +14,7 @@
   'use strict';
 
   const KEY = 'torn-racing-filter';
-  const DEFAULTS = { text: '', maxLaps: '', maxFee: '', hidePassword: false, hideFull: false, hideNoCar: false };
+  const DEFAULTS = { text: '', maxLaps: '', maxFee: '', hidePassword: false, hideFull: false, hideNoCar: false, sortStart: false };
 
   // "$3m" -> 3000000, "$100k" -> 100000, "$0" -> 0
   const parseMoney = (s) => {
@@ -23,6 +23,12 @@
     return parseFloat(m[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2].toLowerCase()] || 1);
   };
   const parseLaps = (s) => +(/(\d+)\s*laps?/i.exec(s || '') || [])[1] || 0;
+  // "4 h 56 m" -> 17760 seconds; "waiting" means it starts as soon as it fills, so it sorts first
+  const parseStart = (s) => {
+    if (/waiting/i.test(s || '')) return 0;
+    const parts = [...(s || '').matchAll(/(\d+)\s*([dhms])/gi)];
+    return parts.length ? parts.reduce((t, [, n, u]) => t + n * { d: 86400, h: 3600, m: 60, s: 1 }[u.toLowerCase()], 0) : Infinity;
+  };
   const isFull = (s) => { const m = /(\d+)\s*\/\s*(\d+)/.exec(s || ''); return !!m && +m[1] >= +m[2]; };
 
   const matches = (race, f) =>
@@ -34,7 +40,7 @@
     !(f.hideNoCar && race.noCar);
 
   if (typeof document === 'undefined') {
-    module.exports = { parseMoney, parseLaps, isFull, matches };
+    module.exports = { parseMoney, parseLaps, parseStart, isFull, matches };
     return;
   }
 
@@ -51,8 +57,20 @@
     noCar: row.classList.contains('no-suitable'),
   });
 
+  // Reorder rows by start time, or back to Torn's order. Only touch the DOM when the order changes:
+  // moving rows is a childList mutation and would re-trigger the observer forever.
+  const sortRows = (list, rows) => {
+    rows.forEach((row, i) => { row.dataset.trfIdx ??= i; });
+    const key = (row) => (filters.sortStart ? parseStart(txt(row, 'li.startTime')) : 0);
+    const sorted = [...rows].sort((a, b) => key(a) - key(b) || a.dataset.trfIdx - b.dataset.trfIdx);
+    if (sorted.some((row, i) => row !== rows[i])) sorted.forEach((row) => list.insertBefore(row, list.querySelector(':scope > li.clear')));
+  };
+
   const apply = () => {
-    const rows = document.querySelectorAll('.custom-events-wrap ul.events-list > li:not(.clear)');
+    const list = document.querySelector('.custom-events-wrap ul.events-list');
+    if (!list) return;
+    sortRows(list, [...list.querySelectorAll(':scope > li:not(.clear)')]);
+    const rows = list.querySelectorAll(':scope > li:not(.clear)');
     let shown = 0;
     rows.forEach((row) => {
       const ok = matches(readRace(row), filters);
@@ -79,6 +97,7 @@
       check('hidePassword', 'Hide password') +
       check('hideFull', 'Hide full') +
       check('hideNoCar', 'Hide no suitable car') +
+      check('sortStart', 'Sort by start time') +
       '<span id="trf-count" style="margin-left:auto"></span>';
     bar.querySelectorAll('input').forEach((el) => {
       const k = el.dataset.k;
